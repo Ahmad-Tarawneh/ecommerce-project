@@ -1,3 +1,7 @@
+const SUPABASE_URL = "https://cbvrnabpninsidmeuodx.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_InuwKZNkuzn2FoS-Mg05pg_27Y4eE81";
+const supabaseC = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
 const products = [
 { id: 1, name: "Dell Laptop", category: "Computers", price: 3499, stock: 10 },
 { id: 2, name: "Wireless Mouse", category: "Accessories", price: 129, stock: 25 },
@@ -16,6 +20,7 @@ const products = [
 { id: 15, name: "Foldable Phone", category: "Phones", price: 6499, stock: 2 },
 { id: 16, name: "Phone Fast Charger", category: "Phones", price: 99, stock: 60 }
 ];
+
 const state = { search: "", category: "All", sort: "default" };
 
 function renderProducts(list) {
@@ -36,10 +41,12 @@ container.innerHTML += `
 <p class="price">AED ${prod.price.toLocaleString()}</p>
 <p class="stock ${stockClass}">${stockLabel}</p>
 <button ${prod.stock === 0 ? "disabled" : ""}>Add to Cart</button>
+<br>
+<a href="product-detail.html?id=${prod.product_id}">View details</a>
 </div>`;
 });
 }
-
+/*
 function applyAll() {
 let result = products.filter(p =>
 p.name.toLowerCase().includes(state.search) &&
@@ -49,7 +56,8 @@ if (state.sort === "low-high") result.sort((a, b) => a.price - b.price);
 if (state.sort === "high-low") result.sort((a, b) => b.price - a.price);
 renderProducts(result);
 }
-document.getElementById("search-box").addEventListener("input", e => {
+document.getElementById("search-box").addEventListener("input", e => 
+  {
 state.search = e.target.value.trim().toLowerCase();
 applyAll();
 });
@@ -66,6 +74,20 @@ applyAll();
 document.getElementById("sort-select").addEventListener("change", e => {
 state.sort = e.target.value;
 applyAll();
-});
+});*/supabaseC
 
-renderProducts(products);
+async function loadProducts() {
+  const { data: products, error } = await supabaseC
+    .from("product")
+    .select("*, category(category_name)")
+    .order("name");
+ 
+  if (error) {
+    document.getElementById("product-list").innerHTML =
+      `<p>Could not load products: ${error.message}</p>`;
+    return;
+  }
+  renderProducts(products);
+}
+ 
+loadProducts(); // replaces the old renderProducts(products) call from Lab 2
