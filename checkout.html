@@ -20,7 +20,25 @@
 
   <main class="page">
     <h2>Checkout</h2>
-    <p id="checkout-status">Checking your login…</p>
+    <div class="checkout-layout">
+      <form id="checkout-form" class="form-card" novalidate>
+        <h3>Shipping information</h3>
+        <label for="name">Full name</label>
+        <input type="text" id="name" maxlength="100" autocomplete="name">
+        <label for="address">Delivery address</label>
+        <textarea id="address" rows="3" maxlength="300" autocomplete="street-address"></textarea>
+        <label for="phone">Phone (7–15 digits, + and spaces allowed)</label>
+        <input type="tel" id="phone" maxlength="15" placeholder="+971 50 123 4567" autocomplete="tel">
+        <button type="submit" id="place-order-btn">Place Order</button>
+        <p class="hint">Payment is simulated for this lab — placing the order records it as Paid.</p>
+      </form>
+      <div class="order-summary">
+        <h3>Order summary</h3>
+        <div id="checkout-items"></div>
+        <hr>
+        <p><strong>Total</strong><strong id="checkout-total">AED 0.00</strong></p>
+      </div>
+    </div>
   </main>
 
   <footer class="site-footer"><p>&copy; 2026 ShopNow.</p></footer>
@@ -29,12 +47,6 @@
   <script src="js/supabase-client.js"></script>
   <script src="js/cart.js"></script>
   <script src="js/auth.js"></script>
-  <script>
-    // Lab 5 — Step 7: only logged-in customers may reach checkout.
-    requireLogin().then(user => {
-      if (user) document.getElementById("checkout-status").textContent =
-        "Logged in as " + user.email + ". The order form is added in Lab 6.";
-    });
-  </script>
+  <script src="js/checkout.js"></script>
 </body>
 </html>

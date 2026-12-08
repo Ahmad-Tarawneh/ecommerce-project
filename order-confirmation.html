@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopNow — Order Confirmed</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="logo"><a href="index.html">ShopNow</a></h1>
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="about.html">About</a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+      <span id="auth-nav-slot"></span>
+    </nav>
+  </header>
+
+  <main class="page">
+    <h2 class="success">Thank you — your order is confirmed!</h2>
+    <div class="order-summary">
+      <p><span>Order number</span><strong id="order-number">…</strong></p>
+      <p><span>Status</span><strong id="order-status">…</strong></p>
+      <p><span>Date</span><span id="order-date">…</span></p>
+      <hr>
+      <div id="items"><p>Loading items…</p></div>
+      <hr>
+      <p><strong>Total</strong><strong id="order-total">…</strong></p>
+    </div>
+    <p><a href="products.html">Continue shopping</a></p>
+  </main>
+
+  <footer class="site-footer"><p>&copy; 2026 ShopNow.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/order-confirmation.js"></script>
+</body>
+</html>
