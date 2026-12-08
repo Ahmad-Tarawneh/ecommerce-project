@@ -54,7 +54,11 @@ if (smartBox) {
     const products = allProducts.length ? allProducts : await loadProducts();
     const matches = smartSearch(query, products);
     resultsDiv.innerHTML = matches.length
-      ? matches.map(p => `<p><a href="product-detail.html?id=${p.product_id}">${escapeHTML(p.name)}</a> — ${formatAED(p.price)} <small>(${escapeHTML(p.category)})</small></p>`).join("")
+      ? matches.map(p => `
+          <p>
+            <a href="product-detail.html?id=${p.product_id}">${escapeHTML(p.name)}</a>
+            — ${formatAED(p.price)} <small>(${escapeHTML(p.category)})</small>
+          </p>`).join("")
       : "<p>No matches. Try different words.</p>";
   });
 }
