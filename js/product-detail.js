@@ -1,25 +1,29 @@
-const SUPABASE_URL = "https://cbvrnabpninsidmeuodx.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_InuwKZNkuzn2FoS-Mg05pg_27Y4eE81";
-const supabaseC = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// Product detail page (Lab 4) + Add to Cart (Lab 5). Uses the shared client from supabase-client.js.
+const productId = new URLSearchParams(window.location.search).get("id");
 
-const params = new URLSearchParams(window.location.search);
-const productId = params.get("id");
- 
 async function loadProduct() {
   const { data: product } = await supabaseC
     .from("product")
     .select("*, category(category_name)")
     .eq("product_id", productId)
     .single();
- 
+
+  const box = document.getElementById("detail");
   if (!product) {
-    document.getElementById("detail").innerHTML = "<p>Product not found.</p>";
+    box.innerHTML = "<p>Product not found.</p>";
     return;
   }
-  document.getElementById("detail").innerHTML = `
-    <h2>${product.name}</h2>
-    <p>${product.description}</p>
-    <p>AED ${product.price}</p>
-    <p>Category: ${product.category.category_name}</p>`;
+  box.innerHTML = `
+    <p class="category">${escapeHTML(product.category ? product.category.category_name : "")}</p>
+    <h2>${escapeHTML(product.name)}</h2>
+    <p>${escapeHTML(product.description || "")}</p>
+    <p class="price">${formatAED(product.price)}</p>
+    <p>${product.stock > 0 ? product.stock + " in stock" : "Out of stock"}</p>
+    <button id="detail-add" ${product.stock === 0 ? "disabled" : ""}>Add to Cart</button>`;
+
+  document.getElementById("detail-add").addEventListener("click", e => {
+    addToCart(product);
+    e.target.textContent = "Added ✓";
+  });
 }
 loadProduct();

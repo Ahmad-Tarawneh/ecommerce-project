@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopNow — Checkout</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="logo"><a href="index.html">ShopNow</a></h1>
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="about.html">About</a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+      <span id="auth-nav-slot"></span>
+    </nav>
+  </header>
+
+  <main class="page">
+    <h2>Checkout</h2>
+    <p id="checkout-status">Checking your login…</p>
+  </main>
+
+  <footer class="site-footer"><p>&copy; 2026 ShopNow.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    // Lab 5 — Step 7: only logged-in customers may reach checkout.
+    requireLogin().then(user => {
+      if (user) document.getElementById("checkout-status").textContent =
+        "Logged in as " + user.email + ". The order form is added in Lab 6.";
+    });
+  </script>
+</body>
+</html>

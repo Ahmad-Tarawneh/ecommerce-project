@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopNow — Login</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="logo"><a href="index.html">ShopNow</a></h1>
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="about.html">About</a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+      <span id="auth-nav-slot"></span>
+    </nav>
+  </header>
+
+  <main class="page form-page">
+    <h2>Log in</h2>
+    <form id="login-form" class="form-card">
+      <label for="email">Email</label>
+      <input type="email" id="email" required autocomplete="email">
+      <label for="password">Password</label>
+      <input type="password" id="password" required autocomplete="current-password">
+      <button type="submit">Log in</button>
+      <p>New customer? <a href="register.html">Create an account</a></p>
+    </form>
+  </main>
+
+  <footer class="site-footer"><p>&copy; 2026 ShopNow.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    // Lab 5 — Step 5: login with Supabase Auth.
+    document.getElementById("login-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const { error } = await supabaseC.auth.signInWithPassword({ email, password });
+      if (error) { alert(error.message); return; }
+      // Go back to the page that sent us here (only simple local page names are allowed).
+      const redirect = new URLSearchParams(location.search).get("redirect");
+      window.location.href = /^[a-z-]+\.html$/.test(redirect || "") ? redirect : "index.html";
+    });
+  </script>
+</body>
+</html>

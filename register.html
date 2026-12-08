@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopNow — Register</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="logo"><a href="index.html">ShopNow</a></h1>
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="about.html">About</a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+      <span id="auth-nav-slot"></span>
+    </nav>
+  </header>
+
+  <main class="page form-page">
+    <h2>Create an account</h2>
+    <form id="register-form" class="form-card">
+      <label for="email">Email</label>
+      <input type="email" id="email" required autocomplete="email">
+      <label for="password">Password (at least 6 characters)</label>
+      <input type="password" id="password" minlength="6" required autocomplete="new-password">
+      <button type="submit">Register</button>
+      <p>Already have an account? <a href="login.html">Log in</a></p>
+    </form>
+  </main>
+
+  <footer class="site-footer"><p>&copy; 2026 ShopNow.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    // Lab 5 — Step 5: registration with Supabase Auth (no passwords stored by us).
+    document.getElementById("register-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const { error } = await supabaseC.auth.signUp({ email, password });
+      if (error) alert(error.message);
+      else {
+        await supabaseC.auth.signOut(); // make the user log in explicitly
+        alert("Account created — you can now log in.");
+        window.location.href = "login.html";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,93 +1,114 @@
-const SUPABASE_URL = "https://cbvrnabpninsidmeuodx.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_InuwKZNkuzn2FoS-Mg05pg_27Y4eE81";
-const supabaseC = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// Products page: loads the catalogue from Supabase (Lab 4), search / category / sort (Lab 2),
+// and "Add to Cart" buttons wired to the localStorage cart (Lab 5).
 
-const products = [
-{ id: 1, name: "Dell Laptop", category: "Computers", price: 3499, stock: 10 },
-{ id: 2, name: "Wireless Mouse", category: "Accessories", price: 129, stock: 25 },
-{ id: 3, name: "Smartphone", category: "Phones", price: 2499, stock: 0 },
-{ id: 4, name: "Gaming Desktop", category: "Computers", price: 5999, stock: 4 },
-{ id: 5, name: "Ultrabook 14-inch", category: "Computers", price: 4299, stock: 7 },
-{ id: 6, name: "All-in-One PC", category: "Computers", price: 3899, stock: 0 },
-{ id: 7, name: "Mini PC", category: "Computers", price: 1799, stock: 15 },
-{ id: 8, name: "Mechanical Keyboard", category: "Accessories", price: 349, stock: 18 },
-{ id: 9, name: "USB-C Hub", category: "Accessories", price: 199, stock: 3 },
-{ id: 10, name: "Laptop Backpack", category: "Accessories", price: 179, stock: 30 },
-{ id: 11, name: "27-inch Monitor", category: "Accessories", price: 899, stock: 5 },
-{ id: 12, name: "Webcam HD", category: "Accessories", price: 249, stock: 0 },
-{ id: 13, name: "Flagship Phone Pro", category: "Phones", price: 4199, stock: 9 },
-{ id: 14, name: "Budget Phone", category: "Phones", price: 699, stock: 40 },
-{ id: 15, name: "Foldable Phone", category: "Phones", price: 6499, stock: 2 },
-{ id: 16, name: "Phone Fast Charger", category: "Phones", price: 99, stock: 60 }
-];
-
+let allProducts = [];
 const state = { search: "", category: "All", sort: "default" };
 
-function renderProducts(list) {
-const container = document.getElementById("product-list");
-container.innerHTML = "";
-if (list.length === 0) {
-container.innerHTML = '<p class="no-results">No products match your search.</p>';
-return;
+function stockInfo(stock) {
+  if (stock === 0) return { label: "Out of Stock", cls: "out-of-stock" };
+  if (stock <= 5) return { label: "Low Stock", cls: "low-stock" };
+  return { label: "In Stock", cls: "in-stock" };
 }
-list.forEach(prod => {
-const stockLabel = prod.stock === 0 ? "Out of Stock"
-: prod.stock <= 5 ? "Low Stock" : "In Stock";
-const stockClass = stockLabel.toLowerCase().replace(/ /g, "-");
-container.innerHTML += `
-<div class="product">
-<p class="category">${prod.category}</p>
-<h3>${prod.name}</h3>
-<p class="price">AED ${prod.price.toLocaleString()}</p>
-<p class="stock ${stockClass}">${stockLabel}</p>
-<button ${prod.stock === 0 ? "disabled" : ""}>Add to Cart</button>
-<br>
-<a href="product-detail.html?id=${prod.product_id}">View details</a>
-</div>`;
+
+function productCard(prod) {
+  const s = stockInfo(prod.stock);
+  return `
+    <div class="product">
+      <p class="category">${escapeHTML(prod.category)}</p>
+      <h3>${escapeHTML(prod.name)}</h3>
+      <p class="price">${formatAED(prod.price)}</p>
+      <p class="stock ${s.cls}">${s.label}</p>
+      <button class="add-to-cart" data-id="${prod.product_id}" ${prod.stock === 0 ? "disabled" : ""}>Add to Cart</button>
+      <a class="details-link" href="product-detail.html?id=${prod.product_id}">View details</a>
+    </div>`;
+}
+
+function renderProducts(list, containerId = "product-list") {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  if (list.length === 0) {
+    container.innerHTML = '<p class="no-results">No products match your search.</p>';
+    return;
+  }
+  container.innerHTML = list.map(productCard).join("");
+}
+
+// One click handler for every "Add to Cart" button (safer than inline onclick with JSON).
+document.addEventListener("click", e => {
+  const btn = e.target.closest(".add-to-cart");
+  if (!btn) return;
+  const prod = allProducts.find(p => p.product_id === Number(btn.dataset.id));
+  if (!prod) return;
+  addToCart(prod);
+  btn.textContent = "Added ✓";
+  setTimeout(() => (btn.textContent = "Add to Cart"), 900);
 });
-}
-/*
+
 function applyAll() {
-let result = products.filter(p =>
-p.name.toLowerCase().includes(state.search) &&
-(state.category === "All" || p.category === state.category)
-); // filter() returns a NEW array
-if (state.sort === "low-high") result.sort((a, b) => a.price - b.price);
-if (state.sort === "high-low") result.sort((a, b) => b.price - a.price);
-renderProducts(result);
+  let result = allProducts.filter(p =>
+    p.name.toLowerCase().includes(state.search) &&
+    (state.category === "All" || p.category === state.category)
+  );
+  if (state.sort === "low-high") result.sort((a, b) => a.price - b.price);
+  if (state.sort === "high-low") result.sort((a, b) => b.price - a.price);
+  renderProducts(result);
 }
-document.getElementById("search-box").addEventListener("input", e => 
-  {
-state.search = e.target.value.trim().toLowerCase();
-applyAll();
-});
-
-document.querySelectorAll(".category-btn").forEach(btn => {
-btn.addEventListener("click", () => {
-document.querySelectorAll(".category-btn").forEach(b => b.classList.remove("active"));
-btn.classList.add("active");
-state.category = btn.dataset.category;
-applyAll();
-});
-});
-
-document.getElementById("sort-select").addEventListener("change", e => {
-state.sort = e.target.value;
-applyAll();
-});*/supabaseC
 
 async function loadProducts() {
-  const { data: products, error } = await supabaseC
+  const { data, error } = await supabaseC
     .from("product")
     .select("*, category(category_name)")
     .order("name");
- 
+
   if (error) {
-    document.getElementById("product-list").innerHTML =
-      `<p>Could not load products: ${error.message}</p>`;
-    return;
+    const box = document.getElementById("product-list") || document.getElementById("featured-products");
+    if (box) box.innerHTML = `<p>Could not load products: ${escapeHTML(error.message)}</p>`;
+    return [];
   }
-  renderProducts(products);
+  // Flatten category(category_name) into a simple string and make price a number.
+  allProducts = data.map(p => ({
+    ...p,
+    price: Number(p.price),
+    category: p.category ? p.category.category_name : ""
+  }));
+  return allProducts;
 }
- 
-loadProducts(); // replaces the old renderProducts(products) call from Lab 2
+
+async function initProductsPage() {
+  await loadProducts();
+
+  // Build the category buttons from the categories that really exist in the database.
+  const categories = ["All", ...new Set(allProducts.map(p => p.category).filter(Boolean))];
+  document.getElementById("category-buttons").innerHTML = categories
+    .map(c => `<button class="category-btn${c === "All" ? " active" : ""}" data-category="${escapeHTML(c)}">${escapeHTML(c)}</button>`)
+    .join("");
+  applyAll();
+
+  document.getElementById("search-box").addEventListener("input", e => {
+    state.search = e.target.value.trim().toLowerCase();
+    applyAll();
+  });
+
+  document.querySelectorAll(".category-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".category-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.category = btn.dataset.category;
+      applyAll();
+    });
+  });
+
+  document.getElementById("sort-select").addEventListener("change", e => {
+    state.sort = e.target.value;
+    applyAll();
+  });
+}
+
+async function initHomePage() {
+  await loadProducts();
+  const featured = allProducts.filter(p => p.stock > 0).slice(0, 6);
+  renderProducts(featured, "featured-products");
+}
+
+if (document.getElementById("product-list")) initProductsPage();
+if (document.getElementById("featured-products")) initHomePage();
