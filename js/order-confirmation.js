@@ -22,7 +22,9 @@ async function loadConfirmation() {
     return;
   }
   document.getElementById("order-status").textContent = order.status;
-  document.getElementById("order-date").textContent = new Date(order.order_date).toLocaleString();
+  // order_date is stored in UTC without a zone marker, so add "Z" before converting to local time.
+  const utc = /Z|[+-]\d\d:?\d\d$/.test(order.order_date) ? order.order_date : order.order_date + "Z";
+  document.getElementById("order-date").textContent = new Date(utc).toLocaleString("en-GB");
   document.getElementById("items").innerHTML = items
     .map(i => `<p><span>${escapeHTML(i.product.name)} × ${i.quantity}</span><span>${formatAED(i.price * i.quantity)}</span></p>`)
     .join("");
