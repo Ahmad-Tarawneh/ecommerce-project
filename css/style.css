@@ -27,7 +27,7 @@ button:disabled { background: #aaa; cursor: not-allowed; }
 
 /* Toolbar + filters */
 .toolbar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: 1.5rem 2rem 0; }
-#search-box, #smart-search { flex: 1; min-width: 220px; padding: .6rem .8rem; border: 1px solid #bbb; border-radius: 6px; font-size: 1rem; }
+#search-box { flex: 1; min-width: 220px; padding: .6rem .8rem; border: 1px solid #bbb; border-radius: 6px; font-size: 1rem; }
 select { padding: .45rem; border-radius: 6px; }
 .category-buttons { display: flex; flex-wrap: wrap; gap: .5rem; padding: 1rem 2rem 0; }
 .category-btn { background: #fff; color: #1f3864; border: 1px solid #1f3864; }
@@ -49,6 +49,7 @@ select { padding: .45rem; border-radius: 6px; }
 /* Smart search (Lab 9) */
 .smart-search-box { margin: 1.5rem 2rem 0; padding: 1rem; background: #fff; border: 1px solid #c9d6ee; border-radius: 8px; }
 .smart-search-box h3 { margin-bottom: .5rem; }
+#smart-search { width: 100%; padding: .6rem .8rem; border: 1px solid #bbb; border-radius: 6px; font-size: 1rem; }
 #smart-results { margin-top: .75rem; }
 #smart-results p { padding: .35rem 0; border-bottom: 1px solid #eee; }
 

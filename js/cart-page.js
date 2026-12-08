@@ -27,7 +27,8 @@ function renderCart() {
         <button onclick="removeFromCart(${item.product_id}); renderCart();">Remove</button>
       </div>`;
   }).join("");
-  document.getElementById("subtotal").textContent = subtotal.toFixed(2);
+  document.getElementById("subtotal").textContent =
+    subtotal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 renderCart();
