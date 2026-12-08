@@ -22,7 +22,8 @@ document.getElementById("checkout-form").addEventListener("submit", async e => {
     alert("Name and address are required.");
     return;
   }
-  if (!/^[0-9+ ]{7,15}$/.test(phone)) {
+  // Count digits only, so "+971 50 123 4567" (with spaces) is accepted.
+  if (!/^\+?[0-9]{7,15}$/.test(phone.replace(/\s/g, ""))) {
     alert("Enter a valid phone number.");
     return;
   }
